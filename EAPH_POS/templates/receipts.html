@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Receipt #{{ sale.id }}</title>
+    <style>
+        /* Thermal Printer Optimized Styles */
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            width: 78mm; /* Standard 80mm roll width accounting for margins */
+            margin: 0 auto;
+            background: #fff;
+            color: #000;
+        }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .bold { font-weight: bold; }
+        .header { margin-bottom: 15px; }
+        .divider { border-top: 1px dashed #000; margin: 8px 0; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        td, th { padding: 2px 0; vertical-align: top; }
+        
+        .footer { margin-top: 20px; font-size: 10px; }
+        
+        @media print {
+            .no-print { display: none; }
+            body { margin: 0; padding: 0; }
+            @page { margin: 0; }
+        }
+
+        /* Screen only button */
+        .print-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #000;
+            color: #fff;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <button onclick="window.print()" class="print-btn no-print">CLICK TO PRINT</button>
+
+    <div class="header text-center">
+        <div class="bold" style="font-size: 16px;">EAPH POS</div>
+        <div>East Africa Packaging Hub</div>
+        <div>Kenya House Complex, Room F34</div>
+        <div>Tel: 0704736664</div>
+    </div>
+
+    <div class="divider"></div>
+    
+    <div>
+        <div>Invoice: {{ sale.invoice_number }}</div>
+        <div>Date: {{ sale.created_at.strftime('%d-%m-%Y %H:%M') }}</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="text-align:left">Item</th>
+                <th style="text-align:right">Qty</th>
+                <th style="text-align:right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in sale.items %}
+            <tr>
+                <td colspan="3">{{ item.product_name }}</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td class="text-right">{{ item.quantity }} x {{ "%.0f"|format(item.unit_price) }}</td>
+                <td class="text-right">{{ "%.2f"|format(item.subtotal) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="divider"></div>
+
+    <table>
+        <tr class="bold" style="font-size: 14px;">
+            <td>TOTAL</td>
+            <td class="text-right">KES {{ "%.2f"|format(sale.total) }}</td>
+        </tr>
+        <tr>
+            <td>Paid via:</td>
+            <td class="text-right">{{ sale.payment_method | upper }}</td>
+        </tr>
+    </table>
+
+    <div class="footer text-center">
+        <p>Thank you for shopping with us!</p>
+        <p>Goods once sold are not returnable.</p>
+    </div>
+    <br><br>
+    <div class="text-center">.</div> 
+    <script>
+        // Auto-print when opened
+        window.onload = function() {
+            // setTimeout to allow rendering
+            setTimeout(function(){ window.print(); }, 500);
+        }
+    </script>
+</body>
+</html>

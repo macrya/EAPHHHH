@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h5 class="m-0 text-primary fw-bold">Product Inventory</h5>
+        <div>
+            <button class="btn btn-sm btn-outline-secondary" disabled>
+                <i class="fa-solid fa-file-export"></i> Export
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <input type="text" id="filterInput" class="form-control" placeholder="Filter products...">
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered" id="productsTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>SKU</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th class="text-end">Retail</th>
+                        <th class="text-end">Wholesale</th>
+                        <th class="text-center">Stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in products %}
+                    <tr class="{{ 'table-danger' if p.quantity <= p.reorder_level else '' }}">
+                        <td>{{ p.id }}</td>
+                        <td>{{ p.sku }}</td>
+                        <td class="fw-bold">{{ p.name }}</td>
+                        <td><span class="badge bg-secondary">{{ p.category }}</span></td>
+                        <td class="text-end">{{ "%.2f"|format(p.price) }}</td>
+                        <td class="text-end">{{ "%.2f"|format(p.wholesale_price) }}</td>
+                        <td class="text-center fw-bold">{{ p.quantity }} {{ p.unit }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Simple Client-Side Filter
+    document.getElementById('filterInput').addEventListener('keyup', function() {
+        let filter = this.value.toUpperCase();
+        let rows = document.querySelector("#productsTable tbody").rows;
+        
+        for (let i = 0; i < rows.length; i++) {
+            let nameCol = rows[i].cells[2].textContent;
+            let skuCol = rows[i].cells[1].textContent;
+            if (nameCol.toUpperCase().indexOf(filter) > -1 || skuCol.toUpperCase().indexOf(filter) > -1) {
+                rows[i].style.display = "";
+            } else {
+                rows[i].style.display = "none";
+            }
+        }
+    });
+</script>
+{% endblock %}
